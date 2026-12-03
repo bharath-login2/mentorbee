@@ -287,6 +287,9 @@ class _DashboardLeadNewUpdatedTwoState extends State<DashboardLeadNewUpdatedTwo>
   List<String> _listTabSelectedSchoolDistrictIds = [];
   List<String> _listTabSelectedAbroadIds = [];
   List<String> _listTabSelectedSchoolIds = [];
+  List<String> _listTabSelectedCreatedByIds = [];
+  List<String> _listTabSelectedLeadSourceIds = [];
+  List<String> _listTabSelectedFeedbackIds = [];
   bool _isListTabFilterApplied = false;
   bool _isListTabDateFiltered = false;
   bool _isGlobalDateFiltered = false;
@@ -4612,6 +4615,9 @@ class _DashboardLeadNewUpdatedTwoState extends State<DashboardLeadNewUpdatedTwo>
                                       'schoolDistrictIds': _listTabSelectedSchoolDistrictIds,
                                       'abroadIds': _listTabSelectedAbroadIds,
                                       'schoolIds': _listTabSelectedSchoolIds,
+                                      'createdByIds': _listTabSelectedCreatedByIds,
+                                      'leadSourceIds': _listTabSelectedLeadSourceIds,
+                                      'feedbackIds': _listTabSelectedFeedbackIds,
                                     },
                                     isActiveLeads:
                                         _listTabFilter == "Followup" || _listTabFilter == "Followup Needed" ? "1" : "",
@@ -4632,9 +4638,17 @@ class _DashboardLeadNewUpdatedTwoState extends State<DashboardLeadNewUpdatedTwo>
                                             List<String>.from(
                                           filters['staffIds'] ?? [],
                                         );
+                                        _listTabSelectedCreatedByIds =
+                                            List<String>.from(
+                                          filters['createdByIds'] ?? filters['created_by'] ?? [],
+                                        );
                                         _listTabSelectedCategoryIds =
                                             List<String>.from(
                                           filters['categoryIds'] ?? [],
+                                        );
+                                        _listTabSelectedLeadSourceIds =
+                                            List<String>.from(
+                                          filters['leadSourceIds'] ?? filters['leadSourceId'] ?? [],
                                         );
                                         _listTabSelectedPriorityIds =
                                             List<String>.from(
@@ -4672,6 +4686,10 @@ class _DashboardLeadNewUpdatedTwoState extends State<DashboardLeadNewUpdatedTwo>
                                             List<String>.from(
                                           filters['schoolIds'] ?? filters['school_name'] ?? [],
                                         );
+                                        _listTabSelectedFeedbackIds =
+                                            List<String>.from(
+                                          filters['feedbackIds'] ?? filters['feedback'] ?? [],
+                                        );
 
                                         _isListTabDateFiltered =
                                             filters['isDateFiltered'] ?? false;
@@ -4680,13 +4698,19 @@ class _DashboardLeadNewUpdatedTwoState extends State<DashboardLeadNewUpdatedTwo>
                                                     .isNotEmpty ||
                                                 _listTabSelectedStaffIds
                                                     .isNotEmpty ||
+                                                _listTabSelectedCreatedByIds
+                                                    .isNotEmpty ||
                                                 _listTabSelectedCategoryIds
+                                                    .isNotEmpty ||
+                                                _listTabSelectedLeadSourceIds
                                                     .isNotEmpty ||
                                                 _listTabSelectedPriorityIds
                                                     .isNotEmpty ||
                                                 _listTabSelectedProductIds
                                                     .isNotEmpty ||
                                                 _listTabSelectedTagIds
+                                                    .isNotEmpty ||
+                                                _listTabSelectedFeedbackIds
                                                     .isNotEmpty ||
                                                 _isListTabDateFiltered;
 
@@ -5210,6 +5234,9 @@ class _DashboardLeadNewUpdatedTwoState extends State<DashboardLeadNewUpdatedTwo>
       "school_district_id": _listTabSelectedSchoolDistrictIds,
       "abroad": _listTabSelectedAbroadIds,
       "school_name": _listTabSelectedSchoolIds,
+      "created_by": _listTabSelectedCreatedByIds,
+      "leadSourceId": _listTabSelectedLeadSourceIds,
+      "feedback": _listTabSelectedFeedbackIds,
     };
 
     bool shouldSendDates = _isListTabDateFiltered ||
@@ -5314,6 +5341,9 @@ class _DashboardLeadNewUpdatedTwoState extends State<DashboardLeadNewUpdatedTwo>
       "school_district_id": _listTabSelectedSchoolDistrictIds,
       "abroad": _listTabSelectedAbroadIds,
       "school_name": _listTabSelectedSchoolIds,
+      "created_by": _listTabSelectedCreatedByIds,
+      "leadSourceId": _listTabSelectedLeadSourceIds,
+      "feedback": _listTabSelectedFeedbackIds,
     };
 
     bool shouldSendDates = _isListTabDateFiltered ||

@@ -234,6 +234,9 @@ class _NewLeadsState extends State<NewLeads>
   List<String> checkedSchoolDistrictItems = [];
   List<String> checkedAbroadItems = [];
   List<String> checkedSchoolItems = [];
+  List<String> checkedCreatedByItems = [];
+  List<String> checkedLeadSourceItems = [];
+  List<String> checkedFeedbackIds = [];
   List<TransferStaff> filteredStaff = [];
   String staffId = "";
   String staffName = "Staff";
@@ -557,7 +560,9 @@ class _NewLeadsState extends State<NewLeads>
       "state": StateId ?? "",
       "district": DistrictId ?? "",
       "branchId": branch ?? "",
-      "leadSourceId": widget.leadSourceId ?? "",
+      "leadSourceId": checkedLeadSourceItems.isNotEmpty
+          ? checkedLeadSourceItems
+          : (widget.leadSourceId ?? ""),
       "productId": checkedProductItems,
       "class_id": checkedClassItems,
       "stream": checkedStreamItems,
@@ -565,6 +570,8 @@ class _NewLeadsState extends State<NewLeads>
       "school_district_id": checkedSchoolDistrictItems,
       "abroad": checkedAbroadItems,
       "school_name": checkedSchoolItems,
+      "created_by": checkedCreatedByItems,
+      "feedback": checkedFeedbackIds,
     };
 
     bool shouldSendDates = isDateFiltered ||
@@ -1741,6 +1748,9 @@ class _NewLeadsState extends State<NewLeads>
                             'schoolDistrictIds': checkedSchoolDistrictItems,
                             'abroadIds': checkedAbroadItems,
                             'schoolIds': checkedSchoolItems,
+                            'createdByIds': checkedCreatedByItems,
+                            'leadSourceIds': checkedLeadSourceItems,
+                            'feedbackIds': checkedFeedbackIds,
                           },
                           onApplyFilters: (filters) {
                             setState(() {
@@ -1748,8 +1758,12 @@ class _NewLeadsState extends State<NewLeads>
                               todate = filters['toDate'];
                               checkedAssignedStaffItems =
                                   List<String>.from(filters['staffIds'] ?? []);
+                              checkedCreatedByItems =
+                                  List<String>.from(filters['createdByIds'] ?? filters['created_by'] ?? []);
                               checkedCategoryItems =
                                   List<String>.from(filters['categoryIds'] ?? []);
+                              checkedLeadSourceItems =
+                                  List<String>.from(filters['leadSourceIds'] ?? filters['leadSourceId'] ?? []);
                               checkedPriorityItems =
                                   List<String>.from(filters['priorityIds'] ?? []);
                               checkedProductItems =
@@ -1766,6 +1780,8 @@ class _NewLeadsState extends State<NewLeads>
                                   List<String>.from(filters['abroadIds'] ?? filters['abroad'] ?? []);
                               checkedSchoolItems =
                                   List<String>.from(filters['schoolIds'] ?? filters['school_name'] ?? []);
+                              checkedFeedbackIds =
+                                  List<String>.from(filters['feedbackIds'] ?? filters['feedback'] ?? []);
 
                               final statusIds =
                                   List<String>.from(filters['statusIds'] ?? []);

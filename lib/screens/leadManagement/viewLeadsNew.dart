@@ -248,6 +248,9 @@ class _ViewLeadsNewState extends State<ViewLeadsNew>
   List<String> checkedSchoolDistrictItems = [];
   List<String> checkedAbroadItems = [];
   List<String> checkedSchoolItems = [];
+  List<String> checkedCreatedByItems = [];
+  List<String> checkedLeadSourceItems = [];
+  List<String> checkedFeedbackIds = [];
   List<TransferStaff> filteredStaff = [];
   String staffId = "";
   String staffName = "Staff";
@@ -587,7 +590,9 @@ class _ViewLeadsNewState extends State<ViewLeadsNew>
       "district": DistrictId ?? "",
       "branchId": branch ?? "",
       "tagIds": selectedTagIds ?? "",
-      "leadSourceId": widget.leadSourceId ?? "",
+      "leadSourceId": checkedLeadSourceItems.isNotEmpty
+          ? checkedLeadSourceItems
+          : (widget.leadSourceId ?? ""),
       "productId": checkedProductItems,
       "selectedType": selectedDateType,
       "class_id": checkedClassItems,
@@ -596,6 +601,8 @@ class _ViewLeadsNewState extends State<ViewLeadsNew>
       "school_district_id": checkedSchoolDistrictItems,
       "abroad": checkedAbroadItems,
       "school_name": checkedSchoolItems,
+      "created_by": checkedCreatedByItems,
+      "feedback": checkedFeedbackIds,
       "search": searchText,
     };
 
@@ -1919,6 +1926,9 @@ void _refreshList() async {
                             'schoolDistrictIds': checkedSchoolDistrictItems,
                             'abroadIds': checkedAbroadItems,
                             'schoolIds': checkedSchoolItems,
+                            'createdByIds': checkedCreatedByItems,
+                            'leadSourceIds': checkedLeadSourceItems,
+                            'feedbackIds': checkedFeedbackIds,
                             'dateType': selectedDateType,
                           },
                           onApplyFilters: (filters) {
@@ -1931,8 +1941,14 @@ void _refreshList() async {
                               checkedAssignedStaffItems =
                                   List<String>.from(filters['staffIds'] ?? []);
 
+                              checkedCreatedByItems =
+                                  List<String>.from(filters['createdByIds'] ?? filters['created_by'] ?? []);
+
                               checkedCategoryItems =
                                   List<String>.from(filters['categoryIds'] ?? []);
+
+                              checkedLeadSourceItems =
+                                  List<String>.from(filters['leadSourceIds'] ?? filters['leadSourceId'] ?? []);
 
                               checkedPriorityItems =
                                   List<String>.from(filters['priorityIds'] ?? []);
@@ -1957,6 +1973,9 @@ void _refreshList() async {
 
                               checkedSchoolItems =
                                   List<String>.from(filters['schoolIds'] ?? filters['school_name'] ?? []);
+
+                              checkedFeedbackIds =
+                                  List<String>.from(filters['feedbackIds'] ?? filters['feedback'] ?? []);
 
                               final statusIds =
                                   List<String>.from(filters['statusIds'] ?? []);

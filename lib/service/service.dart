@@ -84,6 +84,7 @@ import 'package:login2/models/lead_management/districtModel.dart';
 import 'package:login2/models/lead_management/documentListModel.dart';
 import 'package:login2/models/lead_management/expenseTypeModel.dart';
 import 'package:login2/models/lead_management/expiredListModel.dart';
+import 'package:login2/models/lead_management/feedbackListModel.dart';
 import 'package:login2/models/lead_management/fileManagerPermissionModel.dart';
 import 'package:login2/models/lead_management/getActiveStatusModel.dart';
 import 'package:login2/models/lead_management/getArchievedInvoiceModel.dart';
@@ -14526,6 +14527,46 @@ class HttpService {
       log("leadSourceAddleads error: ${response.data?['message'] ?? 'Unknown error'}");
     } catch (e) {
       log("leadSourceAddleads error: $e");
+    }
+    return null;
+  }
+
+  static Future<FeedbackListModel?> getFeedbackList([String? token]) async {
+    try {
+      String? userToken = (token != null && token.isNotEmpty)
+          ? token
+          : await Common.getSharedPref("token");
+      var params = {"token": userToken};
+      var result = await _dio.get(
+        "${await Config.getUrl()}getFeedbackList",
+        queryParameters: params,
+        options: Options(receiveTimeout: const Duration(seconds: 30)),
+      );
+      log("getFeedbackList GET response: ${result.data}");
+      if (result.statusCode == 200 && result.data != null) {
+        return FeedbackListModel.fromJson(
+            result.data is String ? jsonDecode(result.data) : result.data);
+      }
+    } catch (e) {
+      log("error getFeedbackList GET: $e");
+    }
+    try {
+      String? userToken = (token != null && token.isNotEmpty)
+          ? token
+          : await Common.getSharedPref("token");
+      var formData = FormData.fromMap({"token": userToken});
+      var result = await _dio.post(
+        "${await Config.getUrl()}getFeedbackList",
+        data: formData,
+        options: Options(receiveTimeout: const Duration(seconds: 30)),
+      );
+      log("getFeedbackList POST response: ${result.data}");
+      if (result.statusCode == 200 && result.data != null) {
+        return FeedbackListModel.fromJson(
+            result.data is String ? jsonDecode(result.data) : result.data);
+      }
+    } catch (e) {
+      log("error getFeedbackList POST: $e");
     }
     return null;
   }

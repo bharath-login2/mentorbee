@@ -11,6 +11,8 @@ import 'package:login2/models/lead_management/syllabusListModel.dart';
 import 'package:login2/models/lead_management/schoolDistrictListModel.dart';
 import 'package:login2/models/lead_management/schoolListModel.dart';
 import 'package:login2/models/lead_management/abroadListModel.dart';
+import 'package:login2/models/lead_management/getLeadSourceModel.dart';
+import 'package:login2/models/lead_management/feedbackListModel.dart';
 
 class ViewLeadsFilterWidget extends StatefulWidget {
   final Function(Map<String, dynamic>) onApplyFilters;
@@ -43,7 +45,9 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
   bool isDateFilteredUpdated = false;
   Set<String> selectedStatusIds = {};
   Set<String> selectedStaffIds = {};
+  Set<String> selectedCreatedByIds = {};
   Set<String> selectedCategoryIds = {};
+  Set<String> selectedLeadSourceIds = {};
   Set<String> selectedPriorityIds = {};
   Set<String> selectedProductIds = {};
   Set<String> selectedTagIds = {};
@@ -53,6 +57,13 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
   Set<String> selectedSchoolDistrictIds = {};
   Set<String> selectedAbroadIds = {};
   Set<String> selectedSchoolIds = {};
+  Set<String> selectedFeedbackIds = {};
+
+  List<LeadSourceData> _leadSourceList = [];
+  bool _isLeadSourceLoading = false;
+
+  List<FeedbackItem> _feedbackList = [];
+  bool _isFeedbackLoading = false;
 
   List<ClassItem> _classList = [];
   bool _isClassLoading = false;
@@ -93,12 +104,44 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
   }
 
   Future<void> _fetchDropdownFiltersData() async {
+    _fetchLeadSourceList();
+    _fetchFeedbackList();
     _fetchClassList();
     _fetchStreamList();
     _fetchSyllabusList();
     _fetchSchoolDistrictList();
     _fetchAbroadList();
     _fetchSchoolList(selectedSchoolDistrictIds.isNotEmpty ? selectedSchoolDistrictIds.first : null);
+  }
+
+  Future<void> _fetchLeadSourceList() async {
+    setState(() => _isLeadSourceLoading = true);
+    try {
+      final res = await HttpService.getLeadSourceAddleads();
+      if (mounted) {
+        setState(() {
+          _leadSourceList = res?.data ?? [];
+          _isLeadSourceLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLeadSourceLoading = false);
+    }
+  }
+
+  Future<void> _fetchFeedbackList() async {
+    setState(() => _isFeedbackLoading = true);
+    try {
+      final res = await HttpService.getFeedbackList();
+      if (mounted) {
+        setState(() {
+          _feedbackList = res?.data ?? [];
+          _isFeedbackLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isFeedbackLoading = false);
+    }
   }
 
   Future<void> _fetchClassList() async {
@@ -270,8 +313,18 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
       if (filters['staffIds'] != null) {
         selectedStaffIds = Set<String>.from(filters['staffIds']);
       }
+      if (filters['createdByIds'] != null) {
+        selectedCreatedByIds = Set<String>.from(filters['createdByIds']);
+      } else if (filters['created_by'] != null && filters['created_by'] is List) {
+        selectedCreatedByIds = Set<String>.from(filters['created_by']);
+      }
       if (filters['categoryIds'] != null) {
         selectedCategoryIds = Set<String>.from(filters['categoryIds']);
+      }
+      if (filters['leadSourceIds'] != null) {
+        selectedLeadSourceIds = Set<String>.from(filters['leadSourceIds']);
+      } else if (filters['leadSourceId'] != null && filters['leadSourceId'] is List) {
+        selectedLeadSourceIds = Set<String>.from(filters['leadSourceId']);
       }
       if (filters['priorityIds'] != null) {
         selectedPriorityIds = Set<String>.from(filters['priorityIds']);
@@ -314,6 +367,11 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
         selectedSchoolIds = Set<String>.from(filters['schoolIds']);
       } else if (filters['school_name'] != null && filters['school_name'] is List) {
         selectedSchoolIds = Set<String>.from(filters['school_name']);
+      }
+      if (filters['feedbackIds'] != null) {
+        selectedFeedbackIds = Set<String>.from(filters['feedbackIds']);
+      } else if (filters['feedback'] != null && filters['feedback'] is List) {
+        selectedFeedbackIds = Set<String>.from(filters['feedback']);
       }
       if (filters['dateType'] != null) {
         selectedDateType = filters['dateType'];
@@ -405,7 +463,9 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
                           widget.currentTab != 'New Leads'))
                     _buildCategoryItem('Tags', Icons.tag_rounded),
                   _buildCategoryItem('Assigned Staff', Icons.people_outline),
-                  _buildCategoryItem('Category', Icons.category_outlined),
+                  _buildCategoryItem('Created By', Icons.person_outline),
+                  _buildCategoryItem('Lead Type', Icons.category_outlined),
+                  _buildCategoryItem('Lead Source', Icons.source_outlined),
                   _buildCategoryItem('Priority', Icons.low_priority),
                   // _buildCategoryItem('Products', Icons.shopping_bag_outlined),
                   _buildCategoryItem('Class', Icons.class_outlined),
@@ -414,6 +474,7 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
                   _buildCategoryItem('District school', Icons.location_city_outlined),
                   _buildCategoryItem('Abroad', Icons.flight_takeoff_outlined),
                   _buildCategoryItem('School Name', Icons.school_outlined),
+                  _buildCategoryItem('Feedback', Icons.feedback_outlined),
                 ],
               ),
             ),
@@ -493,8 +554,12 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
         return selectedStatusIds.isNotEmpty;
       case 'Assigned Staff':
         return selectedStaffIds.isNotEmpty;
-      case 'Category':
+      case 'Created By':
+        return selectedCreatedByIds.isNotEmpty;
+      case 'Lead Type' || 'Category':
         return selectedCategoryIds.isNotEmpty;
+      case 'Lead Source':
+        return selectedLeadSourceIds.isNotEmpty;
       case 'Priority':
         return selectedPriorityIds.isNotEmpty;
       case 'Products':
@@ -513,6 +578,8 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
         return selectedAbroadIds.isNotEmpty;
       case 'School Name':
         return selectedSchoolIds.isNotEmpty;
+      case 'Feedback':
+        return selectedFeedbackIds.isNotEmpty;
       default:
         return false;
     }
@@ -528,8 +595,12 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
         return _buildStatusOptions();
       case 'Assigned Staff':
         return _buildStaffOptions();
-      case 'Category':
+      case 'Created By':
+        return _buildCreatedByOptions();
+      case 'Lead Type' || 'Category':
         return _buildLeadCategoryOptions();
+      case 'Lead Source':
+        return _buildLeadSourceOptions();
       case 'Priority':
         return _buildPriorityOptions();
       case 'Products':
@@ -548,6 +619,8 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
         return _buildAbroadOptions();
       case 'School Name':
         return _buildSchoolOptions();
+      case 'Feedback':
+        return _buildFeedbackOptions();
       default:
         return const Center(child: Text('Select a category'));
     }
@@ -1005,6 +1078,38 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
     );
   }
 
+  Widget _buildCreatedByOptions() {
+    if (widget.commonDetails == null)
+      return const Center(child: Text('Loading...'));
+    final items = widget.commonDetails!.data.staff;
+    return _buildSelectionList(
+      items: items
+          .map((e) => {'id': e.userId.toString(), 'name': e.staffName})
+          .toList(),
+      selectedIds: selectedCreatedByIds,
+      onToggle: (id) => setState(() => selectedCreatedByIds.contains(id)
+          ? selectedCreatedByIds.remove(id)
+          : selectedCreatedByIds.add(id)),
+    );
+  }
+
+  Widget _buildLeadSourceOptions() {
+    if (_isLeadSourceLoading)
+      return const Center(child: CircularProgressIndicator());
+    if (_leadSourceList.isEmpty)
+      return const Center(child: Text('No lead sources found'));
+    return _buildSelectionList(
+      items: _leadSourceList
+          .map((e) =>
+              {'id': e.leadSourceId ?? '', 'name': e.leadSource ?? ''})
+          .toList(),
+      selectedIds: selectedLeadSourceIds,
+      onToggle: (id) => setState(() => selectedLeadSourceIds.contains(id)
+          ? selectedLeadSourceIds.remove(id)
+          : selectedLeadSourceIds.add(id)),
+    );
+  }
+
   Widget _buildLeadCategoryOptions() {
     if (widget.commonDetails == null)
       return const Center(child: Text('Loading...'));
@@ -1164,6 +1269,26 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
     );
   }
 
+  Widget _buildFeedbackOptions() {
+    if (_isFeedbackLoading)
+      return const Center(child: CircularProgressIndicator());
+    if (_feedbackList.isEmpty)
+      return const Center(child: Text('No feedback found'));
+    return _buildSelectionList(
+      items: _feedbackList
+          .map((e) => {'id': e.id, 'name': e.feedbackName})
+          .toList(),
+      selectedIds: selectedFeedbackIds,
+      onToggle: (id) => setState(() {
+        if (selectedFeedbackIds.contains(id)) {
+          selectedFeedbackIds.remove(id);
+        } else {
+          selectedFeedbackIds.add(id);
+        }
+      }),
+    );
+  }
+
   Widget _buildSelectionList({
     required List<Map<String, String>> items,
     required Set<String> selectedIds,
@@ -1243,7 +1368,9 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
               setState(() {
                 selectedStatusIds.clear();
                 selectedStaffIds.clear();
+                selectedCreatedByIds.clear();
                 selectedCategoryIds.clear();
+                selectedLeadSourceIds.clear();
                 selectedPriorityIds.clear();
                 selectedProductIds.clear();
                 selectedTagIds.clear();
@@ -1253,6 +1380,7 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
                 selectedSchoolDistrictIds.clear();
                 selectedAbroadIds.clear();
                 selectedSchoolIds.clear();
+                selectedFeedbackIds.clear();
                 _tagListModel = null;
                 fromDate = null;
                 toDate = null;
@@ -1283,7 +1411,11 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
                 'isDateFiltered': isDateFiltered,
                 'statusIds': selectedStatusIds.toList(),
                 'staffIds': selectedStaffIds.toList(),
+                'createdByIds': selectedCreatedByIds.toList(),
+                'created_by': selectedCreatedByIds.toList(),
                 'categoryIds': selectedCategoryIds.toList(),
+                'leadSourceIds': selectedLeadSourceIds.toList(),
+                'leadSourceId': selectedLeadSourceIds.toList(),
                 'priorityIds': selectedPriorityIds.toList(),
                 'productIds': selectedProductIds.toList(),
                 'tagIds': selectedTagIds.toList(),
@@ -1300,6 +1432,8 @@ class _ViewLeadsFilterWidgetState extends State<ViewLeadsFilterWidget> {
                 'abroad': selectedAbroadIds.toList(),
                 'schoolIds': selectedSchoolIds.toList(),
                 'school_name': selectedSchoolIds.toList(),
+                'feedbackIds': selectedFeedbackIds.toList(),
+                'feedback': selectedFeedbackIds.toList(),
               });
               Navigator.pop(context);
             },
